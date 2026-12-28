@@ -1,3 +1,25 @@
+// Google Analytics (GA4). Runs only on the live domain, so previews are not counted.
+(() => {
+  if (!['relial.jp', 'www.relial.jp'].includes(location.hostname) || window.gtag) return;
+  const id = 'G-V5511NH83J';
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = function gtag() { window.dataLayer.push(arguments); };
+  window.gtag('js', new Date());
+  window.gtag('config', id);
+
+  // Count an inquiry when the thank-you page is reached from the contact form.
+  const visit = performance.getEntriesByType('navigation')[0];
+  const fromContact = document.referrer.startsWith(location.origin + '/contact');
+  if (/^\/thanks(\/|\.html|$)/.test(location.pathname) && fromContact && visit?.type === 'navigate') {
+    window.gtag('event', 'generate_lead');
+  }
+
+  const script = document.createElement('script');
+  script.async = true;
+  script.src = 'https://www.googletagmanager.com/gtag/js?id=' + id;
+  document.head.append(script);
+})();
+
 (() => {
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const mobile = window.matchMedia('(max-width: 768px)');
