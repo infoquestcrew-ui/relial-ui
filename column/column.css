@@ -1,0 +1,48 @@
+/* Shared masthead, article, table of contents and news rows come from site.css. */
+.column-page .crumbs, .column-page .story-toc, .column-page .notice-link { overflow-wrap: anywhere; }
+.column-page .corp-intro h1, .column-page .notice-link h3, .column-page .story-toc a {
+  word-break: normal;
+  word-break: auto-phrase;
+  line-break: strict;
+  text-wrap: balance;
+}
+.column-page .corp-intro .detail-lead { max-width: 38em; color: var(--muted); }
+.column-filter, .column-date, .column-page .card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+.column-filter { margin-top: 28px; }
+.column-filter a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 8px 24px;
+  border: 1px solid var(--blue);
+  border-radius: 999px;
+  background: white;
+  color: var(--blue);
+  font-size: 15px;
+  font-weight: 700;
+}
+.column-filter a:is([aria-current], :hover, :focus-visible) { background: var(--blue); color: white; }
+.column-group + .column-group { margin-top: clamp(40px, 5vw, 72px); }
+.column-group-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+.column-group-heading h2 { padding-left: .6em; border-left: 4px solid var(--blue); font-size: clamp(22px, 2.2vw, 30px); line-height: 1.4; }
+.column-group-heading a { flex: none; }
+.column-page .notice-link h3 { font-size: clamp(17px, 1.5vw, 22px); line-height: 1.6; }
+.column-page .notice-link:is(:hover, :focus-visible) h3 { color: var(--blue); }
+.column-page .card-meta { color: var(--muted); font-size: 13px; }
+.column-page .tag.column-draft { color: var(--blue); border-color: var(--blue); background: white; }
+.column-page .story-body :is(ul, ol) { padding-inline-start: 1.5em; }
+.column-page .story-body li + li { margin-top: .5em; }
+.column-page .story-note p + p { margin: .4em 0 .7em; }
+.column-page .story-body pre { white-space: pre-wrap; }
+@media (max-width: 768px) {
+  .column-filter { gap: 8px; }
+  .column-filter a { padding-inline: 14px; font-size: 14px; }
+  .column-group-heading { margin-bottom: 12px; }
+  .column-page .notice-link .column-date { grid-column: 1; grid-row: 1; }
+}

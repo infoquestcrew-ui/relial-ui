@@ -1,0 +1,59 @@
+<!doctype html>
+{{ marker | safe }}
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    {% if not production %}
+    <meta name="robots" content="noindex, nofollow">
+    {% endif %}
+    <meta name="theme-color" content="#ffffff">
+    <title>{{ title }}｜RELIAL株式会社</title>
+    <meta name="description" content="{{ description }}">
+    <link rel="canonical" href="{{ canonical }}">
+    <meta property="og:locale" content="ja_JP">
+    <meta property="og:site_name" content="RELIAL株式会社">
+    <meta property="og:type" content="{{ 'article' if article else 'website' }}">
+    <meta property="og:title" content="{{ title }}">
+    <meta property="og:description" content="{{ description }}">
+    <meta property="og:url" content="{{ canonical }}">
+    <meta property="og:image" content="{{ image }}">
+    {% for item in schema %}
+    <script type="application/ld+json">{{ item | tojson }}</script>
+    {% endfor %}
+    <link rel="icon" type="image/svg+xml" href="{{ link('assets/relial-mark.svg') }}">
+    <link rel="preload" as="font" type="font/woff2" href="{{ link('assets/fonts/noto-sans-jp-ui.woff2') }}" crossorigin>
+    <link rel="stylesheet" href="{{ link('site.css') }}">
+    <link rel="stylesheet" href="{{ link('column/column.css') }}">
+    <script src="{{ link('site.js') }}" defer></script>
+  </head>
+  <body id="top" class="industry-page corporate-page column-page {{ 'story-page' if article else 'news-archive' }}">
+    <a class="skip" href="#main">本文へ移動</a>
+    {{ header | safe }}
+    <main id="main" class="inner-main">
+      {% if article %}
+      <article class="story">
+      {% endif %}
+      <div class="corp-masthead">
+        <nav class="crumbs detail-wrap" aria-label="パンくず">
+          {% for name, path in crumbs %}
+          {% if loop.last %}
+          <span aria-current="page">{{ name }}</span>
+          {% else %}
+          <a href="{{ link(path) }}">{{ name }}</a>
+          {% endif %}
+          {% endfor %}
+        </nav>
+        <header class="detail-heading detail-wrap corp-intro{{ ' story-heading' if article }}">
+          <p class="eyebrow" lang="en">Recruitment Column</p>
+          {% block heading %}{% endblock %}
+        </header>
+      </div>
+      {% block content %}{% endblock %}
+      {% if article %}
+      </article>
+      {% endif %}
+    </main>
+    {{ footer | safe }}
+  </body>
+</html>

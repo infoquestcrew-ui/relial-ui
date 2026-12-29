@@ -1,0 +1,44 @@
+{% extends "base.html.j2" %}
+{% block heading %}
+          <div class="card-meta">
+            <span>公開日 <time datetime="{{ article.publish_date }}">{{ article.publish_date.strftime('%Y.%m.%d') }}</time></span>
+            {% if article.updated_date > article.publish_date %}
+            <span>更新日 <time datetime="{{ article.updated_date }}">{{ article.updated_date.strftime('%Y.%m.%d') }}</time></span>
+            {% endif %}
+            <a class="tag" href="{{ link('column/' ~ category ~ '/') }}">{{ labels[category] }}</a>
+            {% if article.status == 'draft' %}
+            <span class="tag column-draft">下書き</span>
+            {% endif %}
+          </div>
+          <h1>{{ title }}</h1>
+{% endblock %}
+{% block content %}
+      <div class="detail-wrap story-layout with-contents">
+        <nav class="story-toc" aria-labelledby="contents-heading">
+          <h2 id="contents-heading">目次</h2>
+          <ul>
+            {% for anchor, label in toc %}
+            <li><a href="#{{ anchor }}">{{ loop.index }}. {{ label }}</a></li>
+            {% endfor %}
+            <li><a href="#sources">出典一覧</a></li>
+          </ul>
+        </nav>
+        <div class="story-body">
+          {{ body | safe }}
+          <h2 id="sources">出典一覧</h2>
+          <ul>
+            {% for source in article.sources %}
+            <li>{% if source.url %}<a href="{{ link(source.url) }}">{{ source.title }}</a>{% else %}{{ source.title }}{% endif %}</li>
+            {% endfor %}
+          </ul>
+          <aside class="story-note">
+            <p><strong>採用についてのご相談</strong></p>
+            <p>募集条件の整理や求人票の見直しについて、RELIALにご相談ください。</p>
+            <a href="{{ link(article.consultation) }}">{{ labels[category] }}の採用について相談する</a>
+          </aside>
+        </div>
+      </div>
+      <nav class="detail-wrap story-return" aria-label="コラム一覧に戻る">
+        <a class="return-link" href="{{ link('column/') }}">採用コラム一覧に戻る<i class="arrow" aria-hidden="true"></i></a>
+      </nav>
+{% endblock %}

@@ -1,0 +1,6 @@
+# GitHub Pages では生成した column/ のみをコラムとして配信する。
+# 原稿の YAML を Jekyll が別の HTML に変換するのを防ぐ。
+exclude:
+  - content/column
+  - scripts/column
+  - docs/column.md

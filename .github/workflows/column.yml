@@ -1,0 +1,51 @@
+name: 採用コラムのテスト・公開
+run-name: 採用コラム / ${{ inputs.mode || 'publish' }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "test は接続確認のみ。publish は本番に送信します"
+        type: choice
+        required: true
+        default: test
+        options:
+          - test
+          - publish
+  # 毎朝 08:37 JST。依頼があるまで次の2行はコメントのままにする。
+  # schedule:
+  #   - cron: '37 23 * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: relial-column
+  cancel-in-progress: false
+
+jobs:
+  column:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      MODE: ${{ github.event_name == 'schedule' && 'publish' || inputs.mode }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: 生成ツールの準備
+        run: |
+          python3.12 -m venv "$RUNNER_TEMP/column-venv"
+          "$RUNNER_TEMP/column-venv/bin/python" -m pip install --only-binary=:all: --require-hashes -r scripts/column/requirements.txt
+      - name: 公開条件と誤送信防止の自動テスト
+        run: '"$RUNNER_TEMP/column-venv/bin/python" -B scripts/column/test_column.py -v'
+      - name: 公開対象の抽出・リンク検査・ファイル一覧
+        run: |
+          "$RUNNER_TEMP/column-venv/bin/python" scripts/column/build.py "$MODE" --output "$RUNNER_TEMP/relial-production/column"
+      - name: FTPSの接続・ログイン確認（publish の場合のみ送信）
+        env:
+          XSERVER_FTP_HOST: ${{ secrets.XSERVER_FTP_HOST }}
+          XSERVER_FTP_USER: ${{ secrets.XSERVER_FTP_USER }}
+          XSERVER_FTP_PASSWORD: ${{ secrets.XSERVER_FTP_PASSWORD }}
+        run: python3 -I scripts/column/deploy.py "$MODE"

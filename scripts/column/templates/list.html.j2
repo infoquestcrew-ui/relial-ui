@@ -1,0 +1,53 @@
+{% extends "base.html.j2" %}
+{% block heading %}
+          <h1>{{ title }}</h1>
+          <p class="detail-lead">{{ description }}</p>
+          {% if groups %}
+          <nav class="column-filter" aria-label="業界を選ぶ">
+            <a href="{{ link('column/') }}"{% if not category %} aria-current="page"{% endif %}>すべて</a>
+            {% for key in groups %}
+            <a href="{{ link('column/' ~ key ~ '/') }}"{% if category == key %} aria-current="page"{% endif %}>{{ labels[key] }}</a>
+            {% endfor %}
+          </nav>
+          {% endif %}
+{% endblock %}
+{% block content %}
+      <div class="news-notices">
+        <div class="detail-wrap">
+          {% for key, posts in groups.items() if not category or category == key %}
+          <section class="column-group" aria-labelledby="group-{{ key }}" data-reveal>
+            <div class="column-group-heading">
+              <h2 id="group-{{ key }}">{{ '記事一覧' if category else labels[key] }}</h2>
+              {% if not category %}
+              <a class="text-link" href="{{ link('column/' ~ key ~ '/') }}" aria-label="{{ labels[key] }}の記事一覧">記事一覧<i class="arrow" aria-hidden="true"></i></a>
+              {% endif %}
+            </div>
+            <div class="notice-list">
+              {% for post in posts %}
+              <article>
+                <a class="notice-link" href="{{ link(post.path) }}">
+                  <span class="column-date">
+                    <time datetime="{{ post.publish_date }}">{{ post.publish_date.strftime('%Y.%m.%d') }}</time>
+                    {% if post.status == 'draft' %}
+                    <span class="tag column-draft">下書き</span>
+                    {% endif %}
+                  </span>
+                  <div>
+                    <h3>{{ post.title }}</h3>
+                    <p>{{ post.description }}</p>
+                  </div>
+                  <span class="round-arrow" aria-hidden="true"><i class="arrow" aria-hidden="true"></i></span>
+                </a>
+              </article>
+              {% endfor %}
+            </div>
+          </section>
+          {% else %}
+          <p>現在、掲載中のコラムはありません。</p>
+          {% endfor %}
+          {% if category %}
+          <a class="return-link" href="{{ link('column/') }}">採用コラム一覧に戻る<i class="arrow" aria-hidden="true"></i></a>
+          {% endif %}
+        </div>
+      </div>
+{% endblock %}
